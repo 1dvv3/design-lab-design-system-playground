@@ -1,65 +1,56 @@
-# Marlowe design system playground
+# Marlowe — design system workbench
 
-A living `DESIGN.md`. The token file is rendered on the page, and every
-component reads the same CSS variables the file describes. Edit a token and
-the YAML, the components, the export panel, and the contrast checks update
-together.
+A fictional design system presented as the instrument you operate it with.
+No landing page: you land inside a fixed workbench — a persistent token
+rail on the left drives a specimen stage on the right, where one component
+family at a time (Foundations, Actions, Forms, Data, Feedback, Access) is
+mounted on a measured grid drawn from the spacing token. Rules, token
+consumption and computed contrast verdicts are annotated in place, and a
+status bar along the bottom reports the system on itself: tokens edited,
+contrast pairs passing, specimen conditions, grid unit, viewport.
 
-## What is here
+One committed style: Swiss-grid precision. Geist Sans + Geist Mono, deep
+green `#0f5c4d` as the single signal, 4px radius, hairlines, tabular
+numerals. The chrome is never rethemed by token edits; tokens scope to
+the specimen stage only.
 
-- **Components, all working:** buttons (primary, secondary, ghost, danger,
-  loading, disabled, icon), badges, a booking form with inline validation,
-  password strength, switches, stepper, search, cards, dashboard widgets
-  (clickable week chart, occupancy progress), a sortable and filterable
-  table with an empty state, tabs with arrow-key support, a focus-trapping
-  modal, four toast kinds, empty and skeleton states.
-- **Token editor:** colour swatches, corner radius, spacing unit, type ratio.
-  Export as CSS, JSON, or YAML, with copy and download.
-- **Accessibility panel:** live contrast ratios for eight token pairs,
-  focus-ring demo, measured target sizes, motion state.
-- **Controls:** five skins, dark and light, comfortable and compact density,
-  full / reduced / off motion. Choices persist in localStorage and respect
-  `prefers-color-scheme` and `prefers-reduced-motion` on first visit.
+## Run it
 
-## Variants
-
-| Skin | Voice |
-| --- | --- |
-| Modern | Warm neutrals, deep green accent, hairline elevation, Onest |
-| Tacky | Bubble gloss, dashed outlines, Verdana. A deliberate period parody; contrast and focus rules still apply |
-| Brutalist | 3px borders, hard offset shadows, uppercase, Space Mono and Archivo 900 |
-| Editorial | Newsreader serif display, paper ground, red for rules and the primary action |
-| Terminal | JetBrains Mono everywhere, one phosphor colour, square corners |
-
-Each skin is a token remap plus a small structural layer (border width,
-shadow, fonts). Component code never changes between skins.
-
-## Techniques borrowed
-
-From the design lab playbook: getdesign-style `DESIGN.md` with YAML tokens as
-the source of truth (the signature move, made interactive), surface ladder
-plus hairline elevation instead of shadows, one accent with a written job,
-typeui heading roles and a single modular ratio with a live scale visualiser,
-do/don't pairs as a toggle that breaks and fixes the component, Operate-mode
-pacing (160ms state changes, one easing curve), transform and opacity
-animation only.
-
-## How to run
-
-Open `index.html` directly in a browser, or serve the folder:
+Static site, no build, no libraries. Open `index.html` from disk or serve
+the folder:
 
 ```sh
 python3 -m http.server 8000
-# then visit http://localhost:8000
 ```
 
-No build step. The only network dependency is Google Fonts (Onest, Archivo,
-Newsreader, JetBrains Mono, Space Mono); the page stays usable without it.
+Works from `file://` and from the GitHub Pages subpath. Google Fonts is
+the only network dependency; the page is usable without it, and the
+Foundations sheet is readable with JavaScript off (all sheets stack).
 
-## Files
+## What's inside
 
-- `index.html` the playground
-- `css/style.css` tokens, components, skins
-- `js/app.js` token state, rendering, interactions (pure helpers exported for Node tests)
-- `DESIGN.md` the token file the page renders
-- `assets/favicon.svg`
+- `index.html` — workbench shell, token rail, six specimen sheets, status
+  bar, export drawer. Static specimen content is real markup, so the
+  sheets read correctly before any script runs.
+- `css/style.css` — fixed chrome (`--c-*`) plus specimen components that
+  read stage-scoped tokens only. Mobile composition: stage with a token
+  bottom sheet, snap-scroll sheet index, table restacked as records.
+- `js/marlowe-core.js` — pure token/colour/serializer logic (WCAG
+  contrast, nudge-to-AA, URL config), require-able from Node tests.
+- `js/marlowe-engine.js` — state and the single `apply()` path: every
+  edit updates stage variables, rail readouts, annotation values,
+  contrast verdicts, exports and the status bar together.
+- `DESIGN.md` — the written spec; its tokens match the CSS defaults and
+  the export defaults by construction.
+- `js/marlowe.test.mjs` — Node tests for contrast known values,
+  serializers, hex validation and nudge convergence.
+
+## Behaviour worth checking
+
+Edit `primary` in the rail: specimens, colour fields, annotation values,
+exports and verdicts move together; the chrome does not. Set `ink` close
+to `canvas`: the status bar reports the failing pairs and jumps to the
+offending token; the Access sheet offers a one-click nudge back to AA.
+Drag the spacing unit and the stage grid re-measures under the specimens.
+Arm the inspector and select a specimen to see the tokens it consumes.
+Copy a configuration link and the whole setup travels in the URL.
