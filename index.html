@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en" data-variant="modern" data-mode="light" data-density="comfortable" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marlowe design system playground</title>
+<meta name="description" content="A living DESIGN.md: edit design tokens and watch buttons, forms, tables, modals and toasts update. Five skins, dark and light, contrast checks built in.">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Onest:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/style.css">
+<script>
+(function(){try{var p=JSON.parse(localStorage.getItem("marlowe-prefs")||"{}");
+var d=document.documentElement;
+if(p.variant)d.dataset.variant=p.variant;
+d.dataset.mode=p.mode||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+if(p.density)d.dataset.density=p.density;
+d.dataset.motion=p.motion||(matchMedia("(prefers-reduced-motion: reduce)").matches?"reduced":"full");
+}catch(e){}})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to components</a>
+
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="Marlowe design system, back to top">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="var(--primary)"/><path d="M7 18V8l6 6 6-6v10" fill="none" stroke="var(--on-primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Marlowe <span class="brand-sub">design system</span></span>
+  </a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#tokens">Tokens</a><a href="#buttons">Buttons</a><a href="#forms">Forms</a>
+    <a href="#data">Data</a><a href="#feedback">Feedback</a><a href="#a11y">Access</a>
+  </nav>
+  <div class="top-actions">
+    <button class="btn btn-ghost btn-sm" id="modeToggle" type="button" aria-pressed="false">Dark</button>
+    <a class="btn btn-primary btn-sm" href="./DESIGN.md">DESIGN.md</a>
+  </div>
+</header>
+
+<div class="toolbar" role="region" aria-label="Appearance controls">
+  <div class="tool-group">
+    <span class="tool-label" id="lbl-variant">Skin</span>
+    <div class="segmented" role="group" aria-labelledby="lbl-variant" id="variantGroup">
+      <button type="button" data-variant-btn="modern" aria-pressed="true">Modern</button>
+      <button type="button" data-variant-btn="tacky" aria-pressed="false">Tacky</button>
+      <button type="button" data-variant-btn="brutalist" aria-pressed="false">Brutalist</button>
+      <button type="button" data-variant-btn="editorial" aria-pressed="false">Editorial</button>
+      <button type="button" data-variant-btn="terminal" aria-pressed="false">Terminal</button>
+    </div>
+  </div>
+  <div class="tool-group">
+    <span class="tool-label" id="lbl-density">Density</span>
+    <div class="segmented" role="group" aria-labelledby="lbl-density" id="densityGroup">
+      <button type="button" data-density-btn="comfortable" aria-pressed="true">Comfortable</button>
+      <button type="button" data-density-btn="compact" aria-pressed="false">Compact</button>
+    </div>
+  </div>
+  <div class="tool-group">
+    <span class="tool-label" id="lbl-motion">Motion</span>
+    <div class="segmented" role="group" aria-labelledby="lbl-motion" id="motionGroup">
+      <button type="button" data-motion-btn="full" aria-pressed="true">Full</button>
+      <button type="button" data-motion-btn="reduced" aria-pressed="false">Reduced</button>
+      <button type="button" data-motion-btn="off" aria-pressed="false">Off</button>
+    </div>
+  </div>
+  <p class="toolbar-note" id="skinNote">Modern: warm neutrals, one green accent, hairline elevation.</p>
+</div>
+
+<main id="main">
+  <!-- HERO: the living DESIGN.md -->
+  <section class="hero" id="top" aria-labelledby="hero-h">
+    <div class="hero-copy">
+      <h1 id="hero-h">The spec file is the playground.</h1>
+      <p>Marlowe is documented in a single <code>DESIGN.md</code>. The tokens on the right are that file, rendered live. Change a colour, a radius, or the spacing unit and every component on this page follows, because they all read the same variables.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#tokens">Edit the tokens</a>
+        <button class="btn btn-secondary" type="button" id="heroToast">Fire a toast</button>
+      </div>
+      <dl class="hero-facts">
+        <div><dt>Skins</dt><dd>5, one token set</dd></div>
+        <div><dt>Components</dt><dd>11 groups, all working</dd></div>
+        <div><dt>Checks</dt><dd>Contrast, targets, focus</dd></div>
+      </dl>
+    </div>
+    <div class="doc-card" aria-label="Live DESIGN.md token file">
+      <div class="doc-head">
+        <span class="doc-name">DESIGN.md</span>
+        <span class="badge badge-ok" id="docState">in sync</span>
+        <button class="btn btn-ghost btn-sm" type="button" id="copyYaml">Copy YAML</button>
+      </div>
+      <pre class="doc-body" id="yamlOut" tabindex="0" aria-label="Current token values as YAML"></pre>
+    </div>
+  </section>
+
+  <!-- TOKENS -->
+  <section class="section" id="tokens" aria-labelledby="tokens-h">
+    <div class="section-head">
+      <h2 id="tokens-h">Design tokens</h2>
+      <p>Colour, radius, spacing, and type ratio. Edits apply to the whole page at once and rewrite the YAML above. Reset returns to the skin defaults.</p>
+    </div>
+    <div class="token-grid">
+      <form class="panel" id="tokenForm" aria-label="Token editor">
+        <h3>Colour</h3>
+        <div class="swatch-list" id="swatchList"></div>
+        <h3>Shape and space</h3>
+        <label class="range-row"><span>Corner radius <output id="radiusOut">10px</output></span>
+          <input type="range" id="radiusRange" min="0" max="28" step="1" value="10"></label>
+        <label class="range-row"><span>Spacing unit <output id="spaceOut">8px</output></span>
+          <input type="range" id="spaceRange" min="4" max="14" step="1" value="8"></label>
+        <label class="range-row"><span>Type ratio <output id="ratioOut">1.25</output></span>
+          <input type="range" id="ratioRange" min="1.1" max="1.5" step="0.01" value="1.25"></label>
+        <div class="row-gap">
+          <button class="btn btn-secondary btn-sm" type="button" id="resetTokens">Reset skin defaults</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="randomAccent">Try another accent</button>
+        </div>
+      </form>
+      <div class="panel">
+        <h3>Export</h3>
+        <div class="tabs" role="tablist" aria-label="Export format">
+          <button role="tab" id="tab-css" aria-controls="panel-css" aria-selected="true" type="button">CSS</button>
+          <button role="tab" id="tab-json" aria-controls="panel-json" aria-selected="false" tabindex="-1" type="button">JSON</button>
+          <button role="tab" id="tab-yaml" aria-controls="panel-yaml" aria-selected="false" tabindex="-1" type="button">YAML</button>
+        </div>
+        <div role="tabpanel" id="panel-css" aria-labelledby="tab-css"><pre class="code" id="exportCss" tabindex="0"></pre></div>
+        <div role="tabpanel" id="panel-json" aria-labelledby="tab-json" hidden><pre class="code" id="exportJson" tabindex="0"></pre></div>
+        <div role="tabpanel" id="panel-yaml" aria-labelledby="tab-yaml" hidden><pre class="code" id="exportYaml" tabindex="0"></pre></div>
+        <div class="row-gap">
+          <button class="btn btn-primary btn-sm" type="button" id="copyExport">Copy export</button>
+          <button class="btn btn-secondary btn-sm" type="button" id="downloadExport">Download file</button>
+        </div>
+        <h3 class="mt">Type scale</h3>
+        <div id="typeScale" aria-label="Type scale preview"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUTTONS -->
+  <section class="section" id="buttons" aria-labelledby="buttons-h">
+    <div class="section-head">
+      <h2 id="buttons-h">Buttons and badges</h2>
+      <p>One filled button per view. The loading button runs for real, then reports back with a toast.</p>
+    </div>
+    <div class="panel">
+      <div class="demo-row">
+        <button class="btn btn-primary" type="button" data-toast="Booking saved for Tuesday 10:30.">Save booking</button>
+        <button class="btn btn-secondary" type="button" data-toast="Draft kept. Nothing was sent.">Keep draft</button>
+        <button class="btn btn-ghost" type="button" data-toast="Filter cleared.">Clear filter</button>
+        <button class="btn btn-danger" type="button" id="dangerBtn">Delete room</button>
+        <button class="btn btn-primary" type="button" id="loadingBtn">Send invoice</button>
+        <button class="btn btn-secondary" type="button" disabled>Unavailable</button>
+      </div>
+      <div class="demo-row">
+        <button class="btn btn-primary btn-sm" type="button" data-toast="Small primary pressed.">Small</button>
+        <button class="btn btn-secondary btn-lg" type="button" data-toast="Large secondary pressed.">Large secondary</button>
+        <button class="icon-btn" type="button" aria-label="Add a room" data-toast="Room added to the list.">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <span class="badge badge-ok">Paid</span>
+        <span class="badge badge-warn">Due Friday</span>
+        <span class="badge badge-bad">Overdue</span>
+        <span class="badge">Draft</span>
+        <span class="badge badge-count" aria-label="3 unread messages">3</span>
+      </div>
+      <div class="do-dont">
+        <div class="dd" id="ddDemo">
+          <p class="dd-title" id="ddTitle">Do: one primary action, named for its object.</p>
+          <div class="demo-row" id="ddRow">
+            <button class="btn btn-primary" type="button">Pay invoice 1042</button>
+            <button class="btn btn-secondary" type="button">Download PDF</button>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" id="ddToggle" aria-pressed="false">Show the don't</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMS -->
+  <section class="section" id="forms" aria-labelledby="forms-h">
+    <div class="section-head">
+      <h2 id="forms-h">Forms</h2>
+      <p>A working booking form. Submit it empty to see errors land next to their fields, then fix them and submit again.</p>
+    </div>
+    <div class="form-grid">
+      <form class="panel" id="bookingForm" novalidate>
+        <div class="field">
+          <label for="f-name">Full name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Jordan Ellis" aria-describedby="e-name">
+          <p class="field-error" id="e-name" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" placeholder="jordan@example.com" aria-describedby="hint-email e-email">
+          <p class="field-hint" id="hint-email">The receipt goes here. No marketing mail.</p>
+          <p class="field-error" id="e-email" hidden></p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-room">Room</label>
+            <select id="f-room" name="room" aria-describedby="e-room">
+              <option value="">Choose a room</option>
+              <option>Studio A, seats 4</option>
+              <option>Studio B, seats 8</option>
+              <option>Hall, seats 40</option>
+            </select>
+            <p class="field-error" id="e-room" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-date">Date</label>
+            <input id="f-date" name="date" type="date" aria-describedby="e-date">
+            <p class="field-error" id="e-date" hidden></p>
+          </div>
+        </div>
+        <fieldset class="field">
+          <legend>Session length</legend>
+          <label class="choice"><input type="radio" name="length" value="1 hour" checked> 1 hour</label>
+          <label class="choice"><input type="radio" name="length" value="Half day"> Half day</label>
+          <label class="choice"><input type="radio" name="length" value="Full day"> Full day</label>
+        </fieldset>
+        <div class="field">
+          <label for="f-notes">Notes for the host <span class="label-opt">(optional)</span></label>
+          <textarea id="f-notes" rows="3" maxlength="240" placeholder="Chairs in a circle, please."></textarea>
+          <p class="field-hint"><span id="notesCount">0</span> / 240 characters</p>
+        </div>
+        <label class="choice"><input type="checkbox" id="f-terms" aria-describedby="e-terms"> I agree to the cancellation terms</label>
+        <p class="field-error" id="e-terms" hidden></p>
+        <div class="row-gap">
+          <button class="btn btn-primary" type="submit">Request booking</button>
+          <button class="btn btn-ghost" type="reset" id="formReset">Clear form</button>
+        </div>
+        <p class="form-status" id="formStatus" role="status"></p>
+      </form>
+
+      <div class="panel">
+        <h3>Controls</h3>
+        <div class="field">
+          <label for="f-pass">Password</label>
+          <div class="input-wrap">
+            <input id="f-pass" type="password" autocomplete="new-password" placeholder="At least 10 characters">
+            <button class="btn btn-ghost btn-sm" type="button" id="passToggle" aria-pressed="false">Show</button>
+          </div>
+          <div class="meter" aria-hidden="true"><span id="passMeter"></span></div>
+          <p class="field-hint" id="passHint">Strength: not set</p>
+        </div>
+        <div class="field">
+          <label for="f-guests">Guests <output id="guestsOut">6</output></label>
+          <input type="range" id="f-guests" min="1" max="40" value="6">
+        </div>
+        <label class="switch-row"><span>Email reminders</span>
+          <button class="switch" type="button" role="switch" aria-checked="true" id="switchReminders"><span class="switch-thumb"></span></button></label>
+        <label class="switch-row"><span>Public listing</span>
+          <button class="switch" type="button" role="switch" aria-checked="false" id="switchPublic"><span class="switch-thumb"></span></button></label>
+        <div class="field">
+          <label for="f-search">Search rooms</label>
+          <input id="f-search" type="search" placeholder="Try studio or hall" aria-describedby="searchResult">
+          <p class="field-hint" id="searchResult">3 rooms match.</p>
+        </div>
+        <div class="field">
+          <span class="fake-label" id="stepperLabel">Extra chairs</span>
+          <div class="stepper" role="group" aria-labelledby="stepperLabel">
+            <button type="button" id="chairMinus" aria-label="Remove a chair">-</button>
+            <output id="chairCount" aria-live="polite">2</output>
+            <button type="button" id="chairPlus" aria-label="Add a chair">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARDS + DASHBOARD -->
+  <section class="section" id="cards" aria-labelledby="cards-h">
+    <div class="section-head">
+      <h2 id="cards-h">Cards and dashboard widgets</h2>
+      <p>Sample data for a fictional venue, labelled as sample. The week chart is clickable and keyboard reachable.</p>
+    </div>
+    <div class="widget-grid">
+      <article class="card widget-wide">
+        <div class="card-head"><h3>Bookings this week</h3><span class="badge">Sample data</span></div>
+        <div class="bars" id="weekBars" role="group" aria-label="Bookings per day"></div>
+        <p class="field-hint" id="barReadout">Pick a day to read its count.</p>
+      </article>
+      <article class="card">
+        <h3>Occupancy</h3>
+        <p class="big-num"><span id="occNum">72</span>%</p>
+        <div class="progress" role="progressbar" aria-label="Occupancy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" id="occBar"><span style="width:72%"></span></div>
+        <p class="field-hint">Studio B is full on Thursday.</p>
+        <button class="btn btn-secondary btn-sm" type="button" id="occSim">Simulate a booking</button>
+      </article>
+      <article class="card">
+        <div class="card-head"><h3>Next up</h3><span class="badge badge-ok">Confirmed</span></div>
+        <p class="card-title">Pottery class, Studio A</p>
+        <p class="muted">Today 14:00 to 16:00, 9 guests, host Priya Nair.</p>
+        <div class="row-gap">
+          <button class="btn btn-primary btn-sm" type="button" data-toast="Check-in recorded for pottery class.">Check in</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-toast="Message sent to the host.">Message host</button>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Revenue, June</h3>
+        <p class="big-num">$4,280</p>
+        <p class="muted">Up $610 on May, mostly weekend hall hire. Fees of $128 are already taken out.</p>
+        <button class="btn btn-ghost btn-sm" type="button" id="openModal2">See the breakdown</button>
+      </article>
+    </div>
+  </section>
+
+  <!-- DATA -->
+  <section class="section" id="data" aria-labelledby="data-h">
+    <div class="section-head">
+      <h2 id="data-h">Table and tabs</h2>
+      <p>Sort by column, filter by status, then clear the filter to watch the empty state arrive and leave.</p>
+    </div>
+    <div class="panel">
+      <div class="table-tools">
+        <label class="inline-label" for="statusFilter">Status</label>
+        <select id="statusFilter">
+          <option value="all">All bookings</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Pending">Pending</option>
+          <option value="Cancelled">Cancelled</option>
+          <option value="Waitlist">Waitlist</option>
+        </select>
+        <span class="muted" id="rowCount" role="status"></span>
+      </div>
+      <div class="table-frame">
+        <table id="bookingTable">
+          <caption class="visually-hidden">Sample bookings. Activate a column heading to sort.</caption>
+          <thead><tr>
+            <th scope="col"><button type="button" class="th-btn" data-sort="guest">Guest</button></th>
+            <th scope="col"><button type="button" class="th-btn" data-sort="room">Room</button></th>
+            <th scope="col"><button type="button" class="th-btn" data-sort="date">Date</button></th>
+            <th scope="col" class="num"><button type="button" class="th-btn" data-sort="total">Total</button></th>
+            <th scope="col">Status</th>
+          </tr></thead>
+          <tbody id="bookingBody"></tbody>
+        </table>
+        <div class="empty" id="tableEmpty" hidden>
+          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="10" width="32" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 18h32M14 27h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <p class="card-title">No bookings with that status</p>
+          <p class="muted">Nothing is broken. The filter is just narrower than the list.</p>
+          <button class="btn btn-secondary btn-sm" type="button" id="clearFilter">Show all bookings</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel mt">
+      <div class="tabs" role="tablist" aria-label="Room details">
+        <button role="tab" id="rtab-overview" aria-controls="rpanel-overview" aria-selected="true" type="button">Overview</button>
+        <button role="tab" id="rtab-pricing" aria-controls="rpanel-pricing" aria-selected="false" tabindex="-1" type="button">Pricing</button>
+        <button role="tab" id="rtab-access" aria-controls="rpanel-access" aria-selected="false" tabindex="-1" type="button">Access</button>
+      </div>
+      <div role="tabpanel" id="rpanel-overview" aria-labelledby="rtab-overview">
+        <p>Studio B holds 8 people around one table, with a sink, north light, and storage for work in progress. Arrow keys move between these tabs.</p>
+      </div>
+      <div role="tabpanel" id="rpanel-pricing" aria-labelledby="rtab-pricing" hidden>
+        <p>$28 per hour, $90 for a half day. Cleaning is included; a $50 refundable deposit covers the key.</p>
+      </div>
+      <div role="tabpanel" id="rpanel-access" aria-labelledby="rtab-access" hidden>
+        <p>Step-free entry from the lane, accessible toilet on the same floor, hearing loop at the front desk.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEEDBACK -->
+  <section class="section" id="feedback" aria-labelledby="feedback-h">
+    <div class="section-head">
+      <h2 id="feedback-h">Modals, toasts, and empty states</h2>
+      <p>The modal traps focus and returns it on close. Toasts stack, announce themselves, and can be dismissed early.</p>
+    </div>
+    <div class="widget-grid">
+      <article class="card">
+        <h3>Confirm dialog</h3>
+        <p class="muted">For the one action that cannot be undone. Escape closes it without deleting anything.</p>
+        <button class="btn btn-danger" type="button" id="openModal">Delete Studio B</button>
+      </article>
+      <article class="card">
+        <h3>Toasts</h3>
+        <p class="muted">Four kinds, each with words as well as colour.</p>
+        <div class="row-gap">
+          <button class="btn btn-secondary btn-sm" type="button" data-toast-kind="success">Success</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-toast-kind="warning">Warning</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-toast-kind="error">Error</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-toast-kind="info">Info</button>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Empty state</h3>
+        <div id="inboxDemo">
+          <p class="muted" id="inboxText">2 unread messages from hosts.</p>
+          <button class="btn btn-secondary btn-sm" type="button" id="inboxClear">Mark all read</button>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Loading state</h3>
+        <div id="skeletonDemo" aria-live="polite">
+          <p class="muted">Press reload to see the skeleton that stands in while data loads.</p>
+          <button class="btn btn-secondary btn-sm" type="button" id="skeletonBtn">Reload list</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- A11Y -->
+  <section class="section" id="a11y" aria-labelledby="a11y-h">
+    <div class="section-head">
+      <h2 id="a11y-h">Accessibility checks</h2>
+      <p>Computed from the live tokens, so a risky colour edit shows up here at once. Body text needs 4.5 to 1; large text and controls need 3 to 1.</p>
+    </div>
+    <div class="token-grid">
+      <div class="panel">
+        <h3>Contrast pairs</h3>
+        <table class="mini-table" id="contrastTable">
+          <caption class="visually-hidden">Contrast ratios for current token pairs</caption>
+          <thead><tr><th scope="col">Pair</th><th scope="col" class="num">Ratio</th><th scope="col">Verdict</th></tr></thead>
+          <tbody id="contrastBody"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h3>Focus and targets</h3>
+        <p class="muted">Tab to the next button, or press the demo button and watch where focus lands. The ring uses the focus token with a 3px offset.</p>
+        <div class="row-gap">
+          <button class="btn btn-primary" type="button" id="focusDemo">Move focus here</button>
+          <button class="btn btn-secondary" type="button" id="focusTarget">Focus target</button>
+        </div>
+        <h3 class="mt">Target sizes</h3>
+        <p class="muted" id="targetReport">Measuring the controls on this page.</p>
+        <button class="btn btn-ghost btn-sm" type="button" id="remeasure">Measure again</button>
+        <h3 class="mt">Motion</h3>
+        <p class="muted" id="motionReport"></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>Marlowe is a fictional system built for this design lab. Sample bookings, names, and figures are invented. The tacky skin is a deliberate period parody.</p>
+    <p><a href="./DESIGN.md">Read DESIGN.md</a> · <a href="./README.md">Read the README</a> · <a href="#top">Back to top</a></p>
+  </footer>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
+    <h2 id="modalTitle">Delete Studio B?</h2>
+    <p id="modalBody">Its 14 upcoming bookings will be cancelled and guests emailed. This cannot be undone.</p>
+    <div class="row-gap modal-actions">
+      <button class="btn btn-secondary" type="button" id="modalCancel">Keep the room</button>
+      <button class="btn btn-danger" type="button" id="modalConfirm">Delete room</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-label="Notifications"></div>
+
+<script src="./js/app.js"></script>
+</body>
+</html>
