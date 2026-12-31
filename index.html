@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marlowe — design system workbench</title>
+<meta name="marlowe-version" content="3.0.0">
 <meta name="description" content="Marlowe is a fictional design system presented as a working instrument: edit its tokens in the rail and watch every specimen, contrast verdict and export answer at once.">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +16,7 @@
    around it is fixed and is never rethemed by a token edit. */
 (function(){try{
   document.documentElement.classList.add("js");
+  if("scrollRestoration" in history)history.scrollRestoration="manual";
   var p=JSON.parse(localStorage.getItem("marlowe-prefs")||"{}");
   window.__marlowePrefs={
     mode:p.mode||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),
@@ -33,8 +35,8 @@
 <div class="shell">
 
 <header class="topbar">
-  <a class="wordmark" href="#foundations" aria-label="Marlowe, foundations sheet">
-    <span class="mark" aria-hidden="true"></span>Marlowe <span class="version">v2.0.0</span>
+  <a class="wordmark" href="#foundations" data-sheet-link="foundations" aria-label="Marlowe, foundations sheet">
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i class="signal"></i></span>Marlowe
   </a>
   <nav class="index" id="sheetIndex" data-sheet-nav aria-label="Specimen sheets">
     <a href="#foundations" data-sheet-link="foundations" aria-current="page">Foundations</a>
@@ -45,26 +47,21 @@
     <a href="#access" data-sheet-link="access">Access</a>
   </nav>
   <div class="conditions" aria-label="Specimen conditions">
-    <div class="cond-group">
-      <span class="cond-name" id="lbl-mode">specimen</span>
-      <div class="segmented" role="group" aria-labelledby="lbl-mode">
-        <button type="button" data-mode-btn="light" aria-pressed="true">Light</button>
-        <button type="button" data-mode-btn="dark" aria-pressed="false">Dark</button>
-      </div>
-    </div>
-    <div class="cond-group cond-density">
-      <span class="cond-name" id="lbl-density">density</span>
-      <div class="segmented" role="group" aria-labelledby="lbl-density">
-        <button type="button" data-density-btn="comfortable" aria-pressed="true">Comfortable</button>
-        <button type="button" data-density-btn="compact" aria-pressed="false">Compact</button>
-      </div>
-    </div>
-    <div class="cond-group cond-motion">
-      <span class="cond-name" id="lbl-motion">motion</span>
-      <div class="segmented" role="group" aria-labelledby="lbl-motion">
-        <button type="button" data-motion-btn="full" aria-pressed="true">Full</button>
-        <button type="button" data-motion-btn="reduced" aria-pressed="false">Reduced</button>
-        <button type="button" data-motion-btn="off" aria-pressed="false">Off</button>
+    <button class="chrome-btn quiet mode-toggle" type="button" id="modeToggle" data-mode-toggle aria-pressed="false" aria-label="Toggle specimen light or dark">Dark</button>
+    <div class="conditions-wrap">
+      <button class="chrome-btn quiet" type="button" id="conditionsToggle" data-conditions-toggle aria-expanded="false" aria-controls="conditionsPanel">Conditions</button>
+      <div class="conditions-panel" id="conditionsPanel" data-conditions-panel hidden>
+        <div class="cond-row"><span id="lbl-density">Density</span>
+          <div class="segmented" role="group" aria-labelledby="lbl-density">
+            <button type="button" data-density-btn="comfortable" aria-pressed="true">Comfortable</button>
+            <button type="button" data-density-btn="compact" aria-pressed="false">Compact</button>
+          </div></div>
+        <div class="cond-row"><span id="lbl-motion">Motion</span>
+          <div class="segmented" role="group" aria-labelledby="lbl-motion">
+            <button type="button" data-motion-btn="full" aria-pressed="true">Full</button>
+            <button type="button" data-motion-btn="reduced" aria-pressed="false">Reduced</button>
+            <button type="button" data-motion-btn="off" aria-pressed="false">Off</button>
+          </div></div>
       </div>
     </div>
     <button class="chrome-btn" type="button" data-export-open aria-haspopup="dialog">Export</button>
@@ -77,8 +74,8 @@
 <aside class="rail" id="tokenRail" data-token-rail data-rail aria-label="Token editor">
   <button class="rail-handle" id="tokenSheetHandle" data-token-sheet-open type="button" aria-expanded="false" aria-controls="tokenRail">
     <span class="grip" aria-hidden="true"></span>
-    <span class="handle-text" id="sheetHandleText" data-token-handle-label>Tokens · no edits · contrast 8/8</span>
-    <span class="handle-action" id="sheetHandleAction">Edit</span>
+    <span class="handle-text" id="sheetHandleText" data-token-handle-label>Tokens · 0 · 14/14 AA</span>
+    <span class="handle-action" id="sheetHandleAction">Open</span>
   </button>
 
   <div class="rail-conditions" aria-label="Specimen conditions">
@@ -102,7 +99,6 @@
 
   <form class="rail-body" id="tokenForm" aria-label="Edit Marlowe tokens">
     <h2>Colour</h2>
-    <p class="group-note">Tokens name a job, not a hue, so the system survives a rebrand. Edit a well or type the hex; every sheet answers.</p>
     <div id="swatchList" data-token-list>
       <div class="token-row" data-token-row="canvas">
         <input class="well" type="color" id="tok-canvas" data-token="canvas" data-token-input="canvas" value="#fafaf7" aria-label="Canvas colour">
@@ -118,25 +114,25 @@
       </div>
       <div class="token-row" data-token-row="ink">
         <input class="well" type="color" id="tok-ink" data-token="ink" data-token-input="ink" value="#1a1c1a" aria-label="Ink colour">
-        <label for="tok-ink"><span class="token-name">ink</span><span class="token-job">body text and headings</span></label>
+        <label for="tok-ink"><span class="token-name">ink</span><span class="token-job">body text</span></label>
         <input class="hex-field" data-hex-for="ink" data-token-hex="ink" value="#1a1c1a" spellcheck="false" aria-label="Ink hex value">
         <button class="row-reset" type="button" data-reset-token="ink" data-token-reset="ink" hidden aria-label="Reset ink to default">↺</button>
       </div>
       <div class="token-row" data-token-row="ink-muted">
         <input class="well" type="color" id="tok-ink-muted" data-token="ink-muted" data-token-input="ink-muted" value="#565a54" aria-label="Ink muted colour">
-        <label for="tok-ink-muted"><span class="token-name">ink-muted</span><span class="token-job">secondary text, still AA</span></label>
+        <label for="tok-ink-muted"><span class="token-name">ink-muted</span><span class="token-job">secondary text</span></label>
         <input class="hex-field" data-hex-for="ink-muted" data-token-hex="ink-muted" value="#565a54" spellcheck="false" aria-label="Ink muted hex value">
         <button class="row-reset" type="button" data-reset-token="ink-muted" data-token-reset="ink-muted" hidden aria-label="Reset ink muted to default">↺</button>
       </div>
       <div class="token-row" data-token-row="primary">
         <input class="well" type="color" id="tok-primary" data-token="primary" data-token-input="primary" value="#0f5c4d" aria-label="Primary colour">
-        <label for="tok-primary"><span class="token-name">primary</span><span class="token-job">the one action per view</span></label>
+        <label for="tok-primary"><span class="token-name">primary</span><span class="token-job">the one action</span></label>
         <input class="hex-field" data-hex-for="primary" data-token-hex="primary" value="#0f5c4d" spellcheck="false" aria-label="Primary hex value">
         <button class="row-reset" type="button" data-reset-token="primary" data-token-reset="primary" hidden aria-label="Reset primary to default">↺</button>
       </div>
       <div class="token-row" data-token-row="on-primary">
         <input class="well" type="color" id="tok-on-primary" data-token="on-primary" data-token-input="on-primary" value="#ffffff" aria-label="On primary colour">
-        <label for="tok-on-primary"><span class="token-name">on-primary</span><span class="token-job">text set on primary</span></label>
+        <label for="tok-on-primary"><span class="token-name">on-primary</span><span class="token-job">text on primary</span></label>
         <input class="hex-field" data-hex-for="on-primary" data-token-hex="on-primary" value="#ffffff" spellcheck="false" aria-label="On primary hex value">
         <button class="row-reset" type="button" data-reset-token="on-primary" data-token-reset="on-primary" hidden aria-label="Reset on primary to default">↺</button>
       </div>
@@ -154,14 +150,14 @@
       </div>
       <div class="token-row" data-token-row="danger">
         <input class="well" type="color" id="tok-danger" data-token="danger" data-token-input="danger" value="#b3261e" aria-label="Danger colour">
-        <label for="tok-danger"><span class="token-name">danger</span><span class="token-job">destructive actions, errors</span></label>
+        <label for="tok-danger"><span class="token-name">danger</span><span class="token-job">errors, delete</span></label>
         <input class="hex-field" data-hex-for="danger" data-token-hex="danger" value="#b3261e" spellcheck="false" aria-label="Danger hex value">
         <button class="row-reset" type="button" data-reset-token="danger" data-token-reset="danger" hidden aria-label="Reset danger to default">↺</button>
       </div>
     </div>
 
     <div class="presets" data-accent-presets role="group" aria-label="Primary presets">
-      <span class="presets-name">Primary</span>
+      <span class="presets-name" aria-hidden="true">↳</span>
       <button class="preset" type="button" data-accent="#0f5c4d" style="background:#0f5c4d" aria-label="Primary preset deep green" aria-pressed="true"></button>
       <button class="preset" type="button" data-accent="#b3001b" style="background:#b3001b" aria-label="Primary preset red" aria-pressed="false"></button>
       <button class="preset" type="button" data-accent="#1d4e89" style="background:#1d4e89" aria-label="Primary preset blue" aria-pressed="false"></button>
@@ -170,15 +166,19 @@
       <button class="preset" type="button" data-accent="#0e6b7a" style="background:#0e6b7a" aria-label="Primary preset teal" aria-pressed="false"></button>
     </div>
 
+    <div class="derived-rows" aria-label="Derived tokens">
+      <p><span class="token-name">primary-hover</span><span class="derived-formula">oklch · l−0.08</span><span data-token-value="primary-hover">#004438</span></p>
+      <p><span class="token-name">focus</span><span class="derived-formula">follows primary</span><span data-token-value="focus">#0f5c4d</span></p>
+    </div>
     <h2>Shape and space</h2>
-    <p class="group-note">One radius, one spacing unit, one type ratio. The stage grid is drawn from the spacing unit itself.</p>
+    
     <div class="dial">
       <div class="dial-head">
         <label for="radiusRange">Corner radius</label>
         <span class="dial-value"><input id="radiusNum" data-number-for="radiusRange" data-geometry="radius" type="number" min="0" max="28" step="1" value="4" aria-label="Corner radius in pixels">px</span>
       </div>
       <input type="range" id="radiusRange" data-geometry="radius" min="0" max="28" step="1" value="4">
-      <p class="dial-note">4px is the system. The slider is for arguing with it. <output id="radiusOut" data-geometry-out="radius" class="visually-hidden">4px</output></p>
+      <p class="dial-note"><span data-radius-cap>4px is the system.</span> <output id="radiusOut" data-geometry-out="radius" class="visually-hidden">4px</output></p>
     </div>
     <div class="dial">
       <div class="dial-head">
@@ -186,7 +186,7 @@
         <span class="dial-value"><input id="spaceNum" data-number-for="spaceRange" data-geometry="space" type="number" min="4" max="14" step="1" value="8" aria-label="Spacing unit in pixels">px</span>
       </div>
       <input type="range" id="spaceRange" data-geometry="space" min="4" max="14" step="1" value="8">
-      <p class="dial-note">Drag it and the canvas re-measures under the specimens. <output id="spaceOut" data-geometry-out="space" class="visually-hidden">8px</output></p>
+      <p class="dial-note visually-hidden"><output id="spaceOut" data-geometry-out="space" class="visually-hidden">8px</output></p>
     </div>
     <div class="dial">
       <div class="dial-head">
@@ -194,21 +194,21 @@
         <span class="dial-value"><input id="ratioNum" data-number-for="ratioRange" data-geometry="ratio" type="number" min="1.1" max="1.5" step="0.01" value="1.20" aria-label="Type ratio"></span>
       </div>
       <input type="range" id="ratioRange" data-geometry="ratio" min="1.1" max="1.5" step="0.01" value="1.2">
-      <p class="dial-note">1.20 for product UI. Larger ratios are for posters. <output id="ratioOut" data-geometry-out="ratio" class="visually-hidden">1.20</output></p>
+      <p class="dial-note visually-hidden"><output id="ratioOut" data-geometry-out="ratio" class="visually-hidden">1.20</output></p>
     </div>
 
     <div class="inspector" aria-label="Specimen inspector">
       <h2>Inspector</h2>
-      <p class="group-note">Select any specimen on the stage to see which tokens it consumes.</p>
+      
       <p style="margin-bottom:12px"><button class="chrome-btn quiet" type="button" data-inspect-toggle aria-pressed="false">Inspect a specimen</button></p>
       <div class="inspector-body" id="inspectorBody" data-inspect-panel hidden>Nothing selected.</div>
     </div>
   </form>
 
   <div class="rail-foot">
-    <span class="diff-readout" id="diffReadout" data-diff-label>tokens: no edits</span>
-    <button class="chrome-btn quiet" type="button" id="resetTokens" data-reset-all>Reset all</button>
-    <button class="chrome-btn" type="button" data-export-open aria-haspopup="dialog">Export</button>
+    <span class="diff-readout" id="diffReadout" data-diff-label>no edits</span>
+    <button class="chrome-btn quiet" type="button" id="undoTokens" data-undo disabled>Undo</button>
+    <button class="chrome-btn quiet" type="button" id="resetTokens" data-reset-all>Reset</button>
   </div>
 </aside>
 
@@ -217,14 +217,13 @@
       data-mode="light" data-density="comfortable" data-motion="full" data-active-sheet="foundations">
 
   <!-- ============ FOUNDATIONS ============ -->
-  <section class="sheet" id="foundations" data-sheet="foundations" aria-labelledby="foundations-h">
-    <div class="sheet-head">
-      <div>
+  <section class="sheet" id="sheet-foundations" data-sheet="foundations" aria-labelledby="foundations-h">
+    <div class="sheet-head" data-sheet-head>
+      <span class="sheet-numeral" aria-hidden="true">01</span>
+      <div class="sheet-head-main">
         <h1 class="sheet-title" id="foundations-h" data-sheet-title tabindex="-1">Foundations</h1>
-        <p class="rule"><strong>One signal colour, hairlines for structure, measurements you can check.</strong>
-        Everything on this sheet is drawn from the tokens in the rail — change one and the sheet is already different.</p>
+        <p class="rule"><strong>One signal colour, hairlines for structure, measurements you can check.</strong></p>
       </div>
-      <p class="sheet-folio">sheet 1 / 6</p>
     </div>
 
     <div class="canvas" data-grid>
@@ -276,30 +275,41 @@
 
       <div class="state-row">
         <p class="state-name">type<span class="state-note">Geist Sans for UI, Geist Mono for values. Weight stops at 600; hierarchy is size and space.</span></p>
+        <div class="type-hero" data-tokens="ink ink-muted" data-inspect-name="type specimen">
+          <span class="type-aa" aria-hidden="true">Aa</span>
+          <div class="type-hero-side">
+            <p class="type-glyphs" aria-hidden="true">BbGgRr 0123456789</p>
+            <p class="type-ratio"><span data-geometry-value="ratio">1.20</span><span class="type-ratio-word">ratio</span></p>
+          </div>
+        </div>
         <div id="typeScale" data-type-scale aria-label="Type scale preview">
-          <div data-type-step="-1"><span class="ts-meta" data-type-meta>caption 13px</span><span data-type-specimen style="font-size:13px;line-height:1.15">Room held for Tuesday</span></div>
+          <div data-type-step="-1"><span class="ts-meta" data-type-meta>caption 13px</span><span data-type-specimen style="font-size:13px;line-height:1.15">Caption — room held</span></div>
           <div data-type-step="0"><span class="ts-meta" data-type-meta>body 16px</span><span data-type-specimen style="font-size:16px;line-height:1.15">Room held for Tuesday</span></div>
-          <div data-type-step="1"><span class="ts-meta" data-type-meta>card title 19px</span><span data-type-specimen style="font-size:19px;line-height:1.15">Room held for Tuesday</span></div>
-          <div data-type-step="2"><span class="ts-meta" data-type-meta>section 23px</span><span data-type-specimen style="font-size:23px;line-height:1.15">Room held for Tuesday</span></div>
-          <div data-type-step="3"><span class="ts-meta" data-type-meta>display 28px</span><span data-type-specimen style="font-size:28px;line-height:1.15">Room held for Tuesday</span></div>
+          <div data-type-step="1"><span class="ts-meta" data-type-meta>card title 19px</span><span data-type-specimen style="font-size:19px;line-height:1.15">Studio B, seats eight</span></div>
+          <div data-type-step="2"><span class="ts-meta" data-type-meta>section 23px</span><span data-type-specimen style="font-size:23px;line-height:1.15">Bookings this week</span></div>
+          <div data-type-step="3"><span class="ts-meta" data-type-meta>display 28px</span><span data-type-specimen style="font-size:28px;line-height:1.15">Tuesday, held</span></div>
         </div>
       </div>
 
       <div class="state-row">
         <p class="state-name">space<span class="state-note">Every gap is a multiple of the unit. If a gap needs a number that is not, the layout is wrong, not the scale.</span></p>
         <div class="space-bars" aria-label="Spacing scale drawn to size">
-          <div class="space-bar-row"><span class="sb-label">1 unit</span><span class="space-bar" style="width:calc(var(--space)*1)"></span></div>
-          <div class="space-bar-row"><span class="sb-label">2 units</span><span class="space-bar" style="width:calc(var(--space)*2)"></span></div>
-          <div class="space-bar-row"><span class="sb-label">3 units</span><span class="space-bar" style="width:calc(var(--space)*3)"></span></div>
-          <div class="space-bar-row"><span class="sb-label">4 units</span><span class="space-bar" style="width:calc(var(--space)*4)"></span></div>
-          <div class="space-bar-row"><span class="sb-label">6 units</span><span class="space-bar" style="width:calc(var(--space)*6)"></span></div>
-          <div class="space-bar-row"><span class="sb-label">8 units</span><span class="space-bar" style="width:calc(var(--space)*8)"></span></div>
+          <div class="space-bar-row"><span class="sb-label">1 unit</span><span class="space-bar" style="width:calc(var(--space)*1)"></span><span class="sb-num">1u</span></div>
+          <div class="space-bar-row"><span class="sb-label">2 units</span><span class="space-bar" style="width:calc(var(--space)*2)"></span><span class="sb-num">2u</span></div>
+          <div class="space-bar-row"><span class="sb-label">3 units</span><span class="space-bar" style="width:calc(var(--space)*3)"></span><span class="sb-num">3u</span></div>
+          <div class="space-bar-row"><span class="sb-label">4 units</span><span class="space-bar" style="width:calc(var(--space)*4)"></span><span class="sb-num">4u</span></div>
+          <div class="space-bar-row"><span class="sb-label">6 units</span><span class="space-bar" style="width:calc(var(--space)*6)"></span><span class="sb-num">6u</span></div>
+          <div class="space-bar-row"><span class="sb-label">8 units</span><span class="space-bar" style="width:calc(var(--space)*8)"></span><span class="sb-num">8u</span></div>
         </div>
       </div>
 
       <div class="state-row">
         <p class="state-name">radius<span class="state-note">Square-ish on purpose. 4px reads as equipment; 16px reads as a template.</span></p>
         <div class="radius-row">
+          <figure class="radius-zoom" aria-hidden="true">
+            <svg viewBox="0 0 96 96" width="96" height="96"><path d="M8 88 V24 Q8 8 24 8 H88" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 56 H40 M40 8 V40" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity=".45"/><circle cx="40" cy="40" r="3" fill="currentColor"/></svg>
+            <figcaption>corner, magnified</figcaption>
+          </figure>
           <figure class="radius-spec"><div class="radius-box" style="border-radius:var(--radius-sm)"></div><figcaption>sm · <span data-geometry-value="radius-sm">2px</span></figcaption></figure>
           <figure class="radius-spec"><div class="radius-box" style="border-radius:var(--radius)"></div><figcaption>md · <span data-geometry-value="radius">4px</span></figcaption></figure>
           <figure class="radius-spec"><div class="radius-box" style="border-radius:var(--radius-lg)"></div><figcaption>lg · <span data-geometry-value="radius-lg">6px</span></figcaption></figure>
@@ -348,14 +358,13 @@
   </section>
 
   <!-- ============ ACTIONS ============ -->
-  <section class="sheet" id="actions" data-sheet="actions" aria-labelledby="actions-h">
-    <div class="sheet-head">
-      <div>
+  <section class="sheet" id="sheet-actions" data-sheet="actions" aria-labelledby="actions-h">
+    <div class="sheet-head" data-sheet-head>
+      <span class="sheet-numeral" aria-hidden="true">02</span>
+      <div class="sheet-head-main">
         <h2 class="sheet-title" id="actions-h" data-sheet-title tabindex="-1">Actions</h2>
-        <p class="rule"><strong>One filled button per view, named for its object.</strong>
-        If two actions both look primary, neither is — the user is being asked to do the ranking the design refused to do.</p>
+        <p class="rule"><strong>One filled button per view, named for its object.</strong></p>
       </div>
-      <p class="sheet-folio">sheet 2 / 6</p>
     </div>
 
     <div class="canvas" data-grid>
@@ -370,8 +379,8 @@
       </div>
 
       <div class="state-row">
-        <p class="state-name">states<span class="state-note">Pinned, so hover and focus can be judged without holding a pointer still.</span></p>
-        <div class="specimens">
+        <p class="state-name">states<span class="state-note">Pinned exhibits, framed. Live controls stay unframed.</span></p>
+        <div class="specimens pinned-frame"><span class="pinned-tick" aria-hidden="true">pinned</span>
           <button class="btn btn-primary is-hover" type="button" tabindex="-1" aria-hidden="true">Hover</button>
           <button class="btn btn-secondary is-focus" type="button" tabindex="-1" aria-hidden="true">Focus ring</button>
           <button class="btn btn-primary" type="button" id="loadingBtn">Send invoice</button>
@@ -382,7 +391,7 @@
 
       <div class="state-row">
         <p class="state-name">sizes<span class="state-note">Small still meets the 44px target in comfortable density. Compact trades that for rows, and says so on the Access sheet.</span></p>
-        <div class="specimens">
+        <div class="specimens baseline-row">
           <button class="btn btn-primary btn-sm" type="button" data-toast="Small primary pressed.">Small</button>
           <button class="btn btn-secondary" type="button" data-toast="Default secondary pressed.">Default</button>
           <button class="btn btn-secondary btn-lg" type="button" data-toast="Large secondary pressed.">Large secondary</button>
@@ -410,7 +419,7 @@
         <table class="token-table"><tbody>
           <tr><td><span class="sw" style="background:var(--primary)"></span>primary</td><td data-token-value="primary">#0f5c4d</td></tr>
           <tr><td><span class="sw" style="background:var(--on-primary)"></span>on-primary</td><td data-token-value="on-primary">#ffffff</td></tr>
-          <tr><td><span class="sw" style="background:var(--primary-hover)"></span>primary-hover</td><td data-token-value="primary-hover">#0b463b</td></tr>
+          <tr><td><span class="sw" style="background:var(--primary-hover)"></span>primary-hover</td><td data-token-value="primary-hover">#004438</td></tr>
           <tr><td><span class="sw" style="background:var(--focus)"></span>focus</td><td data-token-value="focus">#0f5c4d</td></tr>
           <tr><td><span class="sw" style="background:var(--danger)"></span>danger</td><td data-token-value="danger">#b3261e</td></tr>
           <tr><td>radius</td><td data-geometry-value="radius">4px</td></tr>
@@ -449,14 +458,13 @@
   </section>
 
   <!-- ============ FORMS ============ -->
-  <section class="sheet" id="forms" data-sheet="forms" aria-labelledby="forms-h">
-    <div class="sheet-head">
-      <div>
+  <section class="sheet" id="sheet-forms" data-sheet="forms" aria-labelledby="forms-h">
+    <div class="sheet-head" data-sheet-head>
+      <span class="sheet-numeral" aria-hidden="true">03</span>
+      <div class="sheet-head-main">
         <h2 class="sheet-title" id="forms-h" data-sheet-title tabindex="-1">Forms</h2>
-        <p class="rule"><strong>Errors sit next to their field, in words, and entered values are never cleared.</strong>
-        A form that empties itself on a mistake is punishing the person for the design's ambiguity.</p>
+        <p class="rule"><strong>Errors sit next to their field, in words, and entered values are never cleared.</strong></p>
       </div>
-      <p class="sheet-folio">sheet 3 / 6</p>
     </div>
 
     <div class="canvas" data-grid>
@@ -464,15 +472,16 @@
         <p class="state-name">booking<span class="state-note">Live. Submit it empty, then fix it — the errors move with the fields.</span></p>
         <div class="form-cols">
           <form id="bookingForm" novalidate data-tokens="surface ink hairline primary danger radius" data-inspect-name="booking form">
+            <div class="error-summary" id="formErrorSummary" tabindex="-1" hidden></div>
             <div class="field">
               <label for="f-name">Full name</label>
-              <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Jordan Ellis" aria-describedby="e-name">
+              <input id="f-name" name="name" type="text" autocomplete="name" aria-describedby="e-name">
               <p class="field-error" id="e-name" hidden></p>
             </div>
             <div class="field">
               <label for="f-email">Email</label>
-              <input id="f-email" name="email" type="email" autocomplete="email" placeholder="jordan@example.com" aria-describedby="hint-email e-email">
-              <p class="field-hint" id="hint-email">The receipt goes here. No marketing mail.</p>
+              <input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="hint-email e-email">
+              <p class="field-hint" id="hint-email">For example jordan@example.com. The receipt goes here.</p>
               <p class="field-error" id="e-email" hidden></p>
             </div>
             <div class="field-row">
@@ -487,8 +496,15 @@
                 <p class="field-error" id="e-room" hidden></p>
               </div>
               <div class="field">
-                <label for="f-date">Date</label>
-                <input id="f-date" name="date" type="date" aria-describedby="e-date">
+                <span class="fake-label" id="dateLabel">Date</span>
+                <div class="date-fields" role="group" aria-labelledby="dateLabel">
+                  <input id="f-date-d" inputmode="numeric" autocomplete="off" maxlength="2" aria-label="Day" placeholder="DD">
+                  <span aria-hidden="true">/</span>
+                  <input id="f-date-m" inputmode="numeric" autocomplete="off" maxlength="2" aria-label="Month" placeholder="MM">
+                  <span aria-hidden="true">/</span>
+                  <input id="f-date-y" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Year" placeholder="YYYY">
+                </div>
+                <input id="f-date" name="date" type="hidden">
                 <p class="field-error" id="e-date" hidden></p>
               </div>
             </div>
@@ -500,7 +516,7 @@
             </fieldset>
             <div class="field">
               <label for="f-notes">Notes for the host <span class="label-opt">(optional)</span></label>
-              <textarea id="f-notes" rows="3" maxlength="240" placeholder="Chairs in a circle, please."></textarea>
+              <textarea id="f-notes" rows="3" maxlength="240"></textarea>
               <p class="field-hint"><span id="notesCount">0</span> / 240 characters</p>
             </div>
             <label class="choice"><input type="checkbox" id="f-terms" aria-describedby="e-terms"> I agree to the cancellation terms</label>
@@ -516,7 +532,7 @@
             <div class="field">
               <label for="f-pass">Password</label>
               <div class="input-wrap">
-                <input id="f-pass" type="password" autocomplete="new-password" placeholder="At least 10 characters">
+                <input id="f-pass" type="password" autocomplete="new-password" aria-describedby="passHint">
                 <button class="btn btn-ghost btn-sm" type="button" id="passToggle" aria-pressed="false">Show</button>
               </div>
               <div class="meter" aria-hidden="true"><span id="passMeter"></span></div>
@@ -527,12 +543,12 @@
               <input class="spec-range" type="range" id="f-guests" min="1" max="40" value="6">
             </div>
             <div class="switch-row"><span id="lbl-reminders">Email reminders</span>
-              <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="lbl-reminders" id="switchReminders" data-switch-label="Email reminders" data-tokens="primary surface-2 hairline" data-inspect-name="switch"><span class="switch-thumb"></span></button></div>
+              <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="lbl-reminders" id="switchReminders" data-switch-label="Email reminders" data-tokens="primary surface-2 hairline" data-inspect-name="switch"><span class="switch-thumb"></span></button><span class="switch-word" data-switch-word>On</span></div>
             <div class="switch-row"><span id="lbl-public">Public listing</span>
-              <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="lbl-public" id="switchPublic" data-switch-label="Public listing"><span class="switch-thumb"></span></button></div>
+              <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="lbl-public" id="switchPublic" data-switch-label="Public listing"><span class="switch-thumb"></span></button><span class="switch-word" data-switch-word>Off</span></div>
             <div class="field" style="margin-top:14px">
               <label for="f-search">Search rooms</label>
-              <input id="f-search" type="search" placeholder="Try studio or hall" aria-describedby="searchResult">
+              <input id="f-search" type="search" aria-describedby="searchResult">
               <p class="field-hint" id="searchResult">3 rooms match.</p>
             </div>
             <div class="field">
@@ -548,7 +564,7 @@
       </div>
 
       <div class="state-row">
-        <p class="state-name">pinned states<span class="state-note">Error, focus and disabled, held still for inspection.</span></p>
+        <p class="state-name">pinned states<span class="state-note">Error, focus, disabled, read-only — held still.</span></p>
         <div class="form-cols">
           <div class="field" style="margin:0">
             <label for="pin-email">Email</label>
@@ -559,6 +575,16 @@
             <label for="pin-room">Room</label>
             <input id="pin-room" type="text" class="is-focus" value="Studio B, seats 8" readonly>
             <p class="field-hint">Focus ring: 2px, offset 3px, in the focus token.</p>
+          </div>
+          <div class="field" style="margin:0">
+            <label for="pin-disabled">Room (disabled)</label>
+            <input id="pin-disabled" type="text" value="Hall, seats 40" disabled>
+            <p class="field-hint">Disabled explains nothing; prefer a reason.</p>
+          </div>
+          <div class="field" style="margin:0">
+            <label for="pin-readonly">Booking reference</label>
+            <input id="pin-readonly" type="text" value="MRW-1042" readonly>
+            <p class="field-hint">Read-only stays selectable and copyable.</p>
           </div>
         </div>
       </div>
@@ -608,14 +634,13 @@
   </section>
 
   <!-- ============ DATA ============ -->
-  <section class="sheet" id="data" data-sheet="data" aria-labelledby="data-h">
-    <div class="sheet-head">
-      <div>
+  <section class="sheet" id="sheet-data" data-sheet="data" aria-labelledby="data-h">
+    <div class="sheet-head" data-sheet-head>
+      <span class="sheet-numeral" aria-hidden="true">04</span>
+      <div class="sheet-head-main">
         <h2 class="sheet-title" id="data-h" data-sheet-title tabindex="-1">Data</h2>
-        <p class="rule"><strong>Numbers align, status is words, and a narrow screen gets records — not a sideways scroll.</strong>
-        Below 640px this table restacks itself; that transform is part of the system, not an afterthought.</p>
+        <p class="rule"><strong>Numbers align, status is words, and a narrow screen gets records — not a sideways scroll.</strong></p>
       </div>
-      <p class="sheet-folio">sheet 4 / 6</p>
     </div>
 
     <div class="canvas" data-grid>
@@ -653,7 +678,7 @@
               </tbody>
             </table>
             <div class="empty" id="tableEmpty" hidden>
-              <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="10" width="32" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 18h32M14 27h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span class="empty-zero" aria-hidden="true">0</span><span class="empty-frame" aria-hidden="true"><i></i><i></i></span>
               <p class="card-title">No bookings with that status</p>
               <p class="muted">Nothing is broken. The filter is just narrower than the list.</p>
               <button class="btn btn-secondary btn-sm" type="button" id="clearFilter">Show all bookings</button>
@@ -695,7 +720,7 @@
         <p class="state-name">measure<span class="state-note">A progress bar always carries its number in text. The bar is the illustration; the number is the data.</span></p>
         <div>
           <p class="card-title">Occupancy</p>
-          <p class="big-num" style="margin:10px 0"><span id="occNum">72</span>%</p>
+          <p class="big-num"><span id="occNum">72</span><span class="big-num-unit">%</span></p>
           <div class="progress" role="progressbar" aria-label="Occupancy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" id="occBar" data-tokens="primary surface-2" data-inspect-name="occupancy bar"><span style="width:72%"></span></div>
           <p class="field-hint">Studio B is full on Thursday.</p>
           <p style="margin-top:12px"><button class="btn btn-secondary btn-sm" type="button" id="occSim">Simulate a booking</button></p>
@@ -745,14 +770,13 @@
   </section>
 
   <!-- ============ FEEDBACK ============ -->
-  <section class="sheet" id="feedback" data-sheet="feedback" aria-labelledby="feedback-h">
-    <div class="sheet-head">
-      <div>
+  <section class="sheet" id="sheet-feedback" data-sheet="feedback" aria-labelledby="feedback-h">
+    <div class="sheet-head" data-sheet-head>
+      <span class="sheet-numeral" aria-hidden="true">05</span>
+      <div class="sheet-head-main">
         <h2 class="sheet-title" id="feedback-h" data-sheet-title tabindex="-1">Feedback</h2>
-        <p class="rule"><strong>A modal is for the one action that cannot be undone; everything else is a toast or inline text.</strong>
-        Interruptions are a budget. Spend them where the cost of a mistake is real.</p>
+        <p class="rule"><strong>A modal is for the one action that cannot be undone; everything else is a toast or inline text.</strong></p>
       </div>
-      <p class="sheet-folio">sheet 5 / 6</p>
     </div>
 
     <div class="canvas" data-grid>
@@ -829,38 +853,46 @@
   </section>
 
   <!-- ============ ACCESS ============ -->
-  <section class="sheet" id="access" data-sheet="access" aria-labelledby="access-h">
-    <div class="sheet-head">
-      <div>
+  <section class="sheet" id="sheet-access" data-sheet="access" aria-labelledby="access-h">
+    <div class="sheet-head" data-sheet-head>
+      <span class="sheet-numeral" aria-hidden="true">06</span>
+      <div class="sheet-head-main">
         <h2 class="sheet-title" id="access-h" data-sheet-title tabindex="-1">Access</h2>
-        <p class="rule"><strong>Every verdict here is computed from the live tokens, so a risky edit cannot hide.</strong>
-        Body text needs 4.5 : 1; large text and controls need 3 : 1. A failing pair can be nudged to AA in one click.</p>
+        <p class="rule"><strong>Every verdict here is computed from the live tokens, so a risky edit cannot hide.</strong></p>
       </div>
-      <p class="sheet-folio">sheet 6 / 6</p>
     </div>
 
     <div class="canvas" data-grid>
       <div class="state-row">
-        <p class="state-name">contrast<span class="state-note">All eight pairs the system depends on. Edit ink toward canvas in the rail and watch this sheet object.</span></p>
+        <p class="state-name">contrast<span class="state-note">The pairs the specimens actually render. Edit ink toward canvas in the rail and watch this sheet object.</span></p>
         <div style="overflow-x:auto">
           <table class="contrast-table" id="contrastTable">
             <caption class="visually-hidden">Contrast ratios for current token pairs, with a nudge-to-AA action on failing pairs</caption>
-            <thead><tr><th scope="col">Pair</th><th scope="col" class="num">Ratio</th><th scope="col">Verdict</th><th scope="col">Repair</th></tr></thead>
+            <thead><tr><th scope="col">Pair</th><th scope="col" class="num">Ratio</th><th scope="col" class="num">APCA Lc</th><th scope="col">Verdict</th><th scope="col">Repair</th></tr></thead>
             <tbody id="contrastBody" data-contrast-body>
-              <tr data-pair-row="ink-on-canvas"><td>Ink on canvas <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>16.39 : 1</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AAA</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
-              <tr data-pair-row="ink-muted-on-canvas"><td>Ink muted on canvas <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>6.73 : 1</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AA pass</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
-              <tr data-pair-row="ink-on-surface"><td>Ink on surface <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>16.83 : 1</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AAA</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
-              <tr data-pair-row="on-primary-on-primary"><td>On primary on primary <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>7.90 : 1</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AAA</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
-              <tr data-pair-row="primary-on-canvas"><td>Primary on canvas <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>7.55 : 1</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AAA</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
-              <tr data-pair-row="danger-on-canvas"><td>Danger on canvas <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>6.25 : 1</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AA pass</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
-              <tr data-pair-row="success-on-canvas"><td>Success on canvas <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>5.69 : 1</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AA pass</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
-              <tr data-pair-row="warning-on-canvas"><td>Warning on canvas <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>6.11 : 1</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AA pass</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
+              <tr data-pair-row="ink-on-canvas"><td>Ink on canvas <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>16.39 : 1</span></td><td class="num"><span class="pair-apca" data-pair-apca>—</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AAA</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
+              <tr data-pair-row="ink-muted-on-canvas"><td>Ink muted on canvas <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>6.73 : 1</span></td><td class="num"><span class="pair-apca" data-pair-apca>—</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AA pass</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
+              <tr data-pair-row="ink-on-surface"><td>Ink on surface <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>16.83 : 1</span></td><td class="num"><span class="pair-apca" data-pair-apca>—</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AAA</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
+              <tr data-pair-row="on-primary-on-primary"><td>On primary on primary <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>7.90 : 1</span></td><td class="num"><span class="pair-apca" data-pair-apca>—</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AAA</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
+              <tr data-pair-row="primary-on-canvas"><td>Primary on canvas <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>7.55 : 1</span></td><td class="num"><span class="pair-apca" data-pair-apca>—</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AAA</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
+              <tr data-pair-row="danger-on-canvas"><td>Danger on canvas <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>6.25 : 1</span></td><td class="num"><span class="pair-apca" data-pair-apca>—</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AA pass</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
+              <tr data-pair-row="success-on-canvas"><td>Success on canvas <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>5.69 : 1</span></td><td class="num"><span class="pair-apca" data-pair-apca>—</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AA pass</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
+              <tr data-pair-row="warning-on-canvas"><td>Warning on canvas <span class="pair-hex" data-pair-hex></span></td><td class="num"><span class="pair-ratio" data-pair-ratio>6.11 : 1</span></td><td class="num"><span class="pair-apca" data-pair-apca>—</span></td><td><span class="pair-verdict verdict" data-pair-verdict>AA pass</span></td><td><span class="pair-action" data-pair-action></span></td></tr>
             </tbody>
           </table>
           <p class="field-hint" id="nudgeReport" role="status"></p>
         </div>
       </div>
 
+      <div class="state-row">
+        <p class="state-name">colour vision<span class="state-note">Simulate it on the stage. Status words must still carry the meaning.</span></p>
+        <div class="specimens" role="group" aria-label="Colour vision simulation">
+          <button class="btn btn-secondary btn-sm" type="button" data-vision-btn="none" aria-pressed="true">Full colour</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-vision-btn="deuteranopia" aria-pressed="false">Deuteranopia</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-vision-btn="protanopia" aria-pressed="false">Protanopia</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-vision-btn="greyscale" aria-pressed="false">Greyscale</button>
+        </div>
+      </div>
       <div class="state-row">
         <p class="state-name">focus + targets<span class="state-note">Measured on this page, not asserted from a guideline.</span></p>
         <div class="access-cols">
@@ -872,7 +904,7 @@
               <button class="btn btn-secondary" type="button" id="focusTarget" data-focus-target>Focus target</button>
             </div>
             <h3 class="mt">Motion</h3>
-            <p class="muted" id="motionReport" data-motion-report>Motion is full: 160ms state changes on one easing curve. Your system reduced-motion setting still wins.</p>
+            <p class="muted" id="motionReport" data-motion-report>Motion is full: springs settle, nothing crossfades through grey. Your system reduced-motion setting still wins.</p>
           </div>
           <div>
             <h3>Target sizes</h3>
@@ -902,6 +934,9 @@
     </div>
   </section>
 
+  <div class="inspect-banner" id="inspectBanner" hidden>Inspecting — click a specimen <span aria-hidden="true">·</span> Esc to exit</div>
+  <div class="inspect-tag" id="inspectTag" hidden></div>
+  <div class="crosshair" id="crosshair" aria-hidden="true"><i class="ch-v"></i><i class="ch-h"></i><span class="ch-readout" id="crosshairReadout"></span></div>
   <!-- Modal + toasts live inside the stage so specimen tokens reach them. -->
   <div class="modal-backdrop" id="modalBackdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
@@ -919,18 +954,14 @@
 
 <!-- Live status readout: the system reporting on itself. -->
 <footer class="statusbar" id="statusBar" data-status-bar aria-label="Instrument status">
-  <span data-status-diff id="statusEdited">tokens: no edits</span><span class="sep" aria-hidden="true">·</span>
-  <button class="status-contrast" id="statusContrast" data-status-contrast type="button">contrast: 8/8 AA</button><span class="sep" aria-hidden="true">·</span>
-  <span data-status-mode id="statusMode">specimen: light</span><span class="sep status-hide-mobile" aria-hidden="true">·</span>
-  <span class="status-hide-mobile" data-status-density id="statusDensity">density: comfortable</span><span class="sep status-hide-mobile" aria-hidden="true">·</span>
-  <span data-status-grid id="statusGrid">grid: 8px</span><span class="sep status-hide-mobile" aria-hidden="true">·</span>
-  <span class="status-hide-mobile" data-status-viewport id="statusViewport">viewport: —</span>
+  <button class="status-contrast" id="statusContrast" data-status-contrast type="button">14/14 AA</button>
+  <span class="status-edited" data-status-diff id="statusEdited" hidden></span>
   <span class="status-message" id="statusMessage" data-status-message role="status"></span>
-  <span class="status-note status-hide-mobile">Marlowe is fictional; the measurements are not.</span>
+  <span class="status-grid" data-status-grid id="statusGrid">grid 8px</span>
 </footer>
 </div>
 
-<!-- Export drawer: one home for CSS / JSON / YAML. Chrome, not specimen. -->
+<!-- Export drawer: CSS / DTCG / JSON / YAML. Chrome, not specimen. -->
 <div class="drawer-scrim" id="drawerScrim" hidden></div>
 <aside class="drawer" id="exportDrawer" data-export-drawer role="dialog" aria-modal="true" aria-labelledby="exportTitle" hidden>
   <div class="drawer-head">
@@ -943,6 +974,7 @@
   <div class="drawer-body">
     <div class="tabs" role="tablist" aria-label="Export format">
       <button role="tab" id="tab-css" aria-controls="panel-css" aria-selected="true" type="button">CSS</button>
+      <button role="tab" id="tab-dtcg" aria-controls="panel-dtcg" aria-selected="false" tabindex="-1" type="button">DTCG</button>
       <button role="tab" id="tab-json" aria-controls="panel-json" aria-selected="false" tabindex="-1" type="button">JSON</button>
       <button role="tab" id="tab-yaml" aria-controls="panel-yaml" aria-selected="false" tabindex="-1" type="button">YAML</button>
     </div>
@@ -955,7 +987,7 @@
   --hairline: #d8d8d0;
   --primary: #0f5c4d;
   --on-primary: #ffffff;
-  --primary-hover: #0b463b;
+  --primary-hover: #004438;
   --focus: #0f5c4d;
   --success: #177245;
   --warning: #8a5200;
@@ -964,6 +996,7 @@
   --radius-lg: 6px;
   --space: 8px;
 }</pre></div>
+    <div role="tabpanel" id="panel-dtcg" aria-labelledby="tab-dtcg" hidden><pre class="code" id="exportDtcg" data-export="dtcg" tabindex="0">{}</pre></div>
     <div role="tabpanel" id="panel-json" aria-labelledby="tab-json" hidden><pre class="code" id="exportJson" data-export="json" tabindex="0">{
   "color": {
     "canvas": "#fafaf7",
@@ -974,7 +1007,7 @@
     "hairline": "#d8d8d0",
     "primary": "#0f5c4d",
     "on-primary": "#ffffff",
-    "primary-hover": "#0b463b",
+    "primary-hover": "#004438",
     "focus": "#0f5c4d",
     "success": "#177245",
     "warning": "#8a5200",
@@ -985,7 +1018,7 @@
   "type": { "ratio": 1.2 }
 }</pre></div>
     <div role="tabpanel" id="panel-yaml" aria-labelledby="tab-yaml" hidden><pre class="code" id="exportYaml" data-export="yaml" tabindex="0">name: Marlowe
-version: 2.0.0
+version: 3.0.0
 mode: light
 colors:
   canvas: "#fafaf7"
@@ -996,7 +1029,7 @@ colors:
   hairline: "#d8d8d0"
   primary: "#0f5c4d"
   on-primary: "#ffffff"
-  primary-hover: "#0b463b"
+  primary-hover: "#004438"
   focus: "#0f5c4d"
   success: "#177245"
   warning: "#8a5200"
@@ -1008,14 +1041,15 @@ typography: { ratio: 1.20, base: "16px" }</pre></div>
   <div class="drawer-foot">
     <button class="chrome-btn" type="button" id="copyExport" data-copy-export>Copy export</button>
     <button class="chrome-btn quiet" type="button" id="downloadExport" data-download-export>Download file</button>
-    <button class="chrome-btn quiet" type="button" id="copyConfigLink" data-copy-config>Copy link to this configuration</button>
+    <button class="chrome-btn quiet" type="button" id="copyConfigLink" data-copy-config>Copy configuration link</button>
     <p class="drawer-note">The configuration link encodes edited tokens in the URL. No account, no save button — the link is the file.</p>
   </div>
 </aside>
 
 <script>
-/* Sheet routing shell: hash selects one sheet on the stage. Without JS every
-   sheet stays readable in order. The token engine builds on these hooks. */
+/* Pre-engine paint only: pick the hash sheet + saved conditions so the
+   first frame is already the right sheet. Routing itself (pushState,
+   back/forward, no anchor scroll) is the engine's — no listener here. */
 (function(){
   var stage=document.getElementById("stage");
   var sheets=["foundations","actions","forms","data","feedback","access"];
@@ -1023,26 +1057,80 @@ typography: { ratio: 1.20, base: "16px" }</pre></div>
   if(prefs.mode)stage.dataset.mode=prefs.mode;
   if(prefs.density)stage.dataset.density=prefs.density;
   if(prefs.motion)stage.dataset.motion=prefs.motion;
-  function route(){
-    var id=(location.hash||"#foundations").slice(1);
-    if(sheets.indexOf(id)===-1)id="foundations";
-    stage.dataset.activeSheet=id;
-    stage.scrollTop=0;
-    document.querySelectorAll("[data-sheet-link]").forEach(function(a){
-      if(a.dataset.sheetLink===id)a.setAttribute("aria-current","page");
-      else a.removeAttribute("aria-current");
-    });
-    var active=document.querySelector('[data-sheet-link="'+id+'"]');
-    if(active&&window.innerWidth<=860)active.scrollIntoView({block:"nearest",inline:"center"});
-  }
-  window.addEventListener("hashchange",route);
-  route();
-  var vp=document.getElementById("statusViewport");
-  function setVp(){if(vp)vp.textContent="viewport: "+window.innerWidth+"px";}
-  window.addEventListener("resize",setVp);setVp();
+  var id=(location.hash||"#foundations").slice(1);
+  stage.dataset.activeSheet=sheets.indexOf(id)===-1?"foundations":id;
+  window.scrollTo(0,0);
 })();
 </script>
 <script src="./js/marlowe-core.js"></script>
 <script src="./js/marlowe-engine.js"></script>
+<script>
+/* Marlowe v3 shell furniture (reconciled): ruler numerals + the sticky
+   collapsing sheet head, and nothing else. Status/diff, APCA, DTCG and
+   export rendering, undo, conditions/mode, vision, crosshair, rail drag,
+   date sync, the GOV.UK summary, copy-on-click, switch words, keyboard
+   and inspector all live in js/marlowe-engine.js — the single source of
+   truth. This layer only reads stage state and marlowe:apply. */
+(function(){
+  "use strict";
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var stage=$("#stage");
+
+  /* ---- sticky collapsing sheet head ----
+     Hysteresis (compact past 180, expand under 90) plus margin
+     compensation: when the head shrinks, its bottom margin grows by
+     exactly the height it lost, so document height and the content
+     under the viewport never move. That kills the compact/expand
+     oscillation that made form controls "not stable" in Forms. */
+  function resetHeads(){
+    $$("[data-sheet-head]").forEach(function(h){
+      h.classList.remove("is-compact");h.style.marginBottom="";
+    });
+  }
+  if(stage){
+    stage.addEventListener("scroll",function(){
+      var head=$('.sheet[data-active="true"] [data-sheet-head]');
+      if(!head)return;
+      var compact=head.classList.contains("is-compact");
+      if(!compact&&stage.scrollTop>180){
+        var before=head.offsetHeight;
+        var baseMargin=parseFloat(getComputedStyle(head).marginBottom)||0;
+        head.classList.add("is-compact");
+        var lost=before-head.offsetHeight;
+        if(lost>0)head.style.marginBottom=(baseMargin+lost)+"px";
+      }else if(compact&&stage.scrollTop<90){
+        head.classList.remove("is-compact");head.style.marginBottom="";
+      }
+    },{passive:true});
+    if(window.MutationObserver)new MutationObserver(resetHeads)
+      .observe(stage,{attributes:true,attributeFilter:["data-active-sheet"]});
+  }
+
+  /* ---- ruler numerals (every 4 units) ---- */
+  function buildRulers(){
+    if(!stage)return;
+    var space=parseFloat(getComputedStyle(stage).getPropertyValue("--space"))||8;
+    $$(".canvas").forEach(function(cv){
+      var w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+      var top=$(".ruler-nums-top",cv),left=$(".ruler-nums-left",cv);
+      if(!top){top=document.createElement("div");top.className="ruler-nums ruler-nums-top";top.setAttribute("aria-hidden","true");cv.appendChild(top)}
+      if(!left){left=document.createElement("div");left.className="ruler-nums ruler-nums-left";left.setAttribute("aria-hidden","true");cv.appendChild(left)}
+      var th="",lh="",step=space*4;
+      for(var x=step;x<w-8;x+=step)th+='<span style="left:'+x+'px">'+Math.round(x/space)+'</span>';
+      for(var y=step;y<h-8;y+=step)lh+='<span style="top:'+y+'px">'+Math.round(y/space)+'</span>';
+      if(top.innerHTML!==th)top.innerHTML=th;
+      if(left.innerHTML!==lh)left.innerHTML=lh;
+    });
+  }
+  document.addEventListener("marlowe:apply",buildRulers);
+  document.addEventListener("click",function(e){
+    if(e.target.closest("[data-sheet-link]"))setTimeout(buildRulers,60);
+  });
+  addEventListener("resize",buildRulers);
+  buildRulers();
+  setTimeout(buildRulers,300);
+})();
+</script>
 </body>
 </html>

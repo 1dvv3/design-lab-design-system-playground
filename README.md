@@ -4,10 +4,14 @@ A fictional design system presented as the instrument you operate it with.
 No landing page: you land inside a fixed workbench — a persistent token
 rail on the left drives a specimen stage on the right, where one component
 family at a time (Foundations, Actions, Forms, Data, Feedback, Access) is
-mounted on a measured grid drawn from the spacing token. Rules, token
-consumption and computed contrast verdicts are annotated in place, and a
-status bar along the bottom reports the system on itself: tokens edited,
-contrast pairs passing, specimen conditions, grid unit, viewport.
+mounted on a measured grid drawn from the spacing token — major lines
+only, ruler numerals in the margins, specimens snapped to the unit.
+Rules, token consumption and computed contrast verdicts (WCAG + APCA)
+are annotated in place, and a failure-first status bar reports the
+system on itself. V3: poster sheet titles with giant numerals, pigment
+bands instead of equal colour cards, a giant Aa/ratio type specimen,
+spring physics on every control, discreet chrome with a conditions
+disclosure at every width, and one drag bottom sheet on mobile.
 
 One committed style: Swiss-grid precision. Geist Sans + Geist Mono, deep
 green `#0f5c4d` as the single signal, 4px radius, hairlines, tabular
@@ -32,11 +36,13 @@ Foundations sheet is readable with JavaScript off (all sheets stack).
 - `index.html` — workbench shell, token rail, six specimen sheets, status
   bar, export drawer. Static specimen content is real markup, so the
   sheets read correctly before any script runs.
-- `css/style.css` — fixed chrome (`--c-*`) plus specimen components that
-  read stage-scoped tokens only. Mobile composition: stage with a token
-  bottom sheet, snap-scroll sheet index, table restacked as records.
-- `js/marlowe-core.js` — pure token/colour/serializer logic (WCAG
-  contrast, nudge-to-AA, URL config), require-able from Node tests.
+- `css/style.css` — fixed chrome (`--c-*`), two `linear()` spring
+  tokens, plus specimen components that read stage-scoped tokens only.
+  Mobile composition: one drag token bottom sheet carrying the status,
+  faded sheet index, table restacked as records.
+- `js/marlowe-core.js` — pure token/colour/serializer logic (WCAG +
+  APCA, OKLCH nudge-to-AA, DTCG/CSS/JSON/YAML serializers, URL config),
+  require-able from Node tests.
 - `js/marlowe-engine.js` — state and the single `apply()` path: every
   edit updates stage variables, rail readouts, annotation values,
   contrast verdicts, exports and the status bar together.
@@ -47,10 +53,14 @@ Foundations sheet is readable with JavaScript off (all sheets stack).
 
 ## Behaviour worth checking
 
-Edit `primary` in the rail: specimens, colour fields, annotation values,
-exports and verdicts move together; the chrome does not. Set `ink` close
-to `canvas`: the status bar reports the failing pairs and jumps to the
-offending token; the Access sheet offers a one-click nudge back to AA.
-Drag the spacing unit and the stage grid re-measures under the specimens.
-Arm the inspector and select a specimen to see the tokens it consumes.
-Copy a configuration link and the whole setup travels in the URL.
+Edit `primary` in the rail: specimens, pigment bands, annotation
+values, exports (CSS/DTCG/JSON/YAML) and verdicts move together; the
+chrome does not, and the edited count separates decisions from derived
+followers. Set `ink` close to `canvas`: the status bar turns
+failure-first and jumps to the offending token; the Access sheet offers
+an OKLCH nudge back to AA and colour-vision simulation. Drag the
+spacing unit and the grid re-measures under specimens that stay snapped
+to it; hover the canvas for a crosshair readout in units. Arm the
+inspector (banner + dimension tag, Esc exits), undo with Ctrl/Cmd+Z,
+switch sheets with keys 1–6, or copy a configuration link and the whole
+setup travels in the URL without scrolling the shell.
